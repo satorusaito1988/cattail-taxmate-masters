@@ -1,7 +1,14 @@
 // 定期チェック用：国税庁の一覧が公開中の版と違えば、差分を出して終了コード1で終わる（GitHub Actionsで課題を作るのに使う）
 import { diffOffices, fetchNta, latestOffices, loadCurrent } from "./lib.mjs";
 const { master } = loadCurrent();
-const fetched = await fetchNta();
+let fetched;
+try {
+  fetched = await fetchNta();
+} catch (e) {
+  // 取れなかったときは「変わった」とは言わない（終了コード2）
+  console.log(`国税庁の一覧を確認できませんでした：${e instanceof Error ? e.message : e}`);
+  process.exit(2);
+}
 const d = diffOffices(latestOffices(master), fetched);
 const n = d.added.length + d.removed.length + d.renamed.length;
 if (!n) {

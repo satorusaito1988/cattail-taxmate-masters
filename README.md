@@ -7,4 +7,4 @@ TaxMate（株式会社Cat Tail）のアプリが読みに行く、公開のマ�
 - ユーザーの帳簿や税務データは置きません。
 
 更新は運営の管理画面（TaxMate本体のリポジトリの `tools/master-admin`）から行います。
-`.github/workflows/watch.yml` が毎週、国税庁の一覧と比べ、変わっていたら課題（Issue）を作ります。
+国税庁のページはGitHub Actionsからは読めない（403）ため、一覧の確認は運営のPCで行います（`npm run master:check`）。
