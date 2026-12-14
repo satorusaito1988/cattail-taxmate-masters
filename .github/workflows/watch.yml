@@ -1,0 +1,29 @@
+# cattail-taxmate-masters の .github/workflows/watch.yml に置く：毎週月曜に国税庁の税務署一覧を確かめ、変わっていたら課題を作る
+name: 税務署一覧の確認
+on:
+  schedule:
+    - cron: "17 0 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 確認
+        id: check
+        run: |
+          set +e
+          TAXMATE_MASTERS_REPO=$PWD node tools/check.mjs > result.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat result.txt
+      - name: 課題を作る
+        if: steps.check.outputs.code == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "税務署一覧が変わっています" --body-file result.txt
